@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Logic — Practice Test</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --surface: #161a20;
+    --surface2: #1e232b;
+    --border: #2a2f38;
+    --border2: #353c48;
+    --text: #eef0f3;
+    --muted: #8a92a0;
+    --accent: #4f9eff;
+    --accent-dim: rgba(79,158,255,0.12);
+    --accent-border: rgba(79,158,255,0.3);
+    --green: #3ecf8e;
+    --green-dim: rgba(62,207,142,0.12);
+    --green-border: rgba(62,207,142,0.3);
+    --red: #ff6b6b;
+    --red-dim: rgba(255,107,107,0.12);
+    --red-border: rgba(255,107,107,0.3);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.1);
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+    background-image: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(79,158,255,0.07), transparent);
+  }
+
+  .layout {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* Header */
+  header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-border);
+    border-radius: 6px;
+    padding: 3px 10px;
+    display: inline-block;
+    margin-bottom: 0.6rem;
+  }
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .subtitle { font-size: 14px; color: var(--muted); margin-top: 0.25rem; }
+  .restart-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .restart-btn:hover { border-color: var(--border2); color: var(--text); background: #252b35; }
+
+  /* Progress */
+  .progress-bar-wrap {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .prog-track {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent), #7eb8ff);
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .score-chips { display: flex; gap: 8px; margin-top: 0.75rem; }
+  .chip {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+  .chip-correct { background: var(--green-dim); border-color: var(--green-border); color: var(--green); }
+  .chip-wrong { background: var(--red-dim); border-color: var(--red-border); color: var(--red); }
+  .chip-remaining { background: var(--surface2); border-color: var(--border); color: var(--muted); }
+
+  /* Question card */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    animation: fadeSlide 0.25s ease;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .q-num {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.65;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--border2);
+    color: var(--text);
+    background: #222830;
+  }
+  .opt-btn:disabled { cursor: default; }
+  .opt-letter {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    margin-top: 1px;
+    transition: all 0.15s;
+  }
+  .opt-btn.correct {
+    background: var(--green-dim);
+    border-color: var(--green-border);
+    color: var(--green);
+  }
+  .opt-btn.correct .opt-letter {
+    background: rgba(62,207,142,0.2);
+    border-color: var(--green-border);
+    color: var(--green);
+  }
+  .opt-btn.wrong {
+    background: var(--red-dim);
+    border-color: var(--red-border);
+    color: var(--red);
+  }
+  .opt-btn.wrong .opt-letter {
+    background: rgba(255,107,107,0.2);
+    border-color: var(--red-border);
+    color: var(--red);
+  }
+  .opt-btn.reveal {
+    background: var(--green-dim);
+    border-color: var(--green-border);
+    color: var(--green);
+  }
+  .opt-btn.reveal .opt-letter {
+    background: rgba(62,207,142,0.2);
+    border-color: var(--green-border);
+    color: var(--green);
+  }
+
+  /* Explanation */
+  .explanation {
+    margin-top: 1rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: fadeSlide 0.2s ease;
+  }
+  .exp-correct {
+    background: var(--green-dim);
+    border: 1px solid var(--green-border);
+    padding: 12px 16px;
+    border-radius: var(--radius);
+  }
+  .exp-wrong {
+    background: var(--red-dim);
+    border: 1px solid var(--red-border);
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+  }
+  .exp-why {
+    background: var(--amber-dim);
+    border: 1px solid rgba(245,166,35,0.25);
+    padding: 12px 16px;
+    border-radius: var(--radius);
+  }
+  .exp-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .exp-correct .exp-label { color: var(--green); }
+  .exp-wrong .exp-label { color: var(--red); }
+  .exp-why .exp-label { color: var(--amber); }
+  .exp-text { font-size: 13px; line-height: 1.6; }
+  .exp-correct .exp-text { color: rgba(62,207,142,0.85); }
+  .exp-wrong .exp-text { color: rgba(255,107,107,0.85); }
+  .exp-why .exp-text { color: rgba(245,166,35,0.9); }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 1.25rem;
+  }
+  .next-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .next-btn:hover { background: #6aacff; transform: translateY(-1px); }
+  .skip-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    margin-left: auto;
+  }
+  .skip-btn:hover { border-color: var(--border2); color: var(--text); }
+
+  /* Results */
+  .results {
+    text-align: center;
+    padding: 3rem 1rem;
+    animation: fadeSlide 0.3s ease;
+  }
+  .result-ring {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+  .result-ring svg { width: 140px; height: 140px; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface2); stroke-width: 8; }
+  .ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+  .result-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    line-height: 1.2;
+  }
+  .result-pct { font-size: 28px; font-weight: 600; }
+  .result-label { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+  .result-title { font-size: 1.3rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .result-sub { font-size: 14px; color: var(--muted); margin-bottom: 2rem; }
+  .result-stats {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+    min-width: 120px;
+  }
+  .stat-val { font-size: 24px; font-weight: 600; margin-bottom: 2px; }
+  .stat-lbl { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat-correct .stat-val { color: var(--green); }
+  .stat-wrong .stat-val { color: var(--red); }
+  .retry-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .retry-btn:hover { background: #6aacff; transform: translateY(-2px); }
+
+  /* Missed questions review */
+  .review-section { margin-top: 2rem; text-align: left; }
+  .review-title {
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .missed-item {
+    background: var(--surface);
+    border: 1px solid var(--red-border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    font-size: 13px;
+  }
+  .missed-q { color: var(--text); margin-bottom: 0.5rem; line-height: 1.5; }
+  .missed-yours { color: var(--red); font-size: 12px; margin-bottom: 3px; }
+  .missed-correct { color: var(--green); font-size: 12px; }
+  .missed-why { color: rgba(245,166,35,0.85); font-size: 12px; margin-top: 6px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="tag">Digital Logic</div>
+        <h1>Practice Test</h1>
+        <div class="subtitle">34 questions — shuffle mode — explanations included</div>
+      </div>
+      <button class="restart-btn" onclick="init()">↺ Restart</button>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-meta">
+        <span id="prog-text">Question 1 of 34</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="score-chips">
+        <span class="chip chip-correct" id="chip-c">✓ 0 correct</span>
+        <span class="chip chip-wrong" id="chip-w">✗ 0 wrong</span>
+        <span class="chip chip-remaining" id="chip-r">34 remaining</span>
+      </div>
+    </div>
+  </header>
+  <div id="root"></div>
+</div>
+
+<script>
+const ALL_Q = [
+  {
+    q: "Which circuit creates an output that indicates whether or not the input values are equal?",
+    opts: ["Comparator","Decoder","Multiplexer","Encoder"],
+    ans: 0,
+    why: "A comparator is specifically designed to compare two binary values and output a HIGH when they are equal. A decoder activates one of many outputs. A multiplexer selects one input to pass through. An encoder converts inputs to a binary code."
+  },
+  {
+    q: "Which one of the following is made up of flip-flops?",
+    opts: ["Register","Comparator","Converter","Multiplexer"],
+    ans: 0,
+    why: "A register is a group of flip-flops used to store multi-bit binary data. Each flip-flop stores one bit. Comparators, converters, and multiplexers are combinational circuits with no flip-flops."
+  },
+  {
+    q: "Convert hexadecimal 8B3F to binary.",
+    opts: ["011010","35647","1011001111100011","1000101100111111"],
+    ans: 3,
+    why: "Each hex digit maps to 4 bits: 8=1000, B=1011, 3=0011, F=1111. Concatenated: 1000 1011 0011 1111 = 1000101100111111."
+  },
+  {
+    q: "The cyclic redundancy check is used to detect _______.",
+    opts: ["operation cycles that are performed more than once","information that is repeated","one-bit and two-bit parity errors","one-bit and two-bit data transmission errors"],
+    ans: 3,
+    why: "CRC is an error-detection method used in digital networks and storage to detect accidental changes (transmission errors) in raw data. It detects data transmission errors, not 'parity errors' specifically — parity checking is a different, simpler technique."
+  },
+  {
+    q: "In the 2's complement form, the binary number 10100110 equals what decimal number?",
+    opts: ["-89","+166","+91","-90","-22"],
+    ans: 3,
+    why: "MSB=1, so it's negative. Invert all bits: 01011001. Add 1: 01011010 = 64+16+8+2 = 90. Since it was negative: −90. (+166 would be the unsigned value, which is incorrect for 2's complement.)"
+  },
+  {
+    q: "A truth table lists _______.",
+    opts: ["all input combinations and the output they create","shows what can be done with a gate and what cannot","shows the voltages that can be used with a logic device","shows timing relationships between input and output signals"],
+    ans: 0,
+    why: "A truth table exhaustively lists every possible input combination and the resulting output(s). Timing diagrams show signal relationships over time; truth tables are static combinational tools."
+  },
+  {
+    q: "Which of the following examples expresses the distributive law?",
+    opts: ["A + (B + C) = AB + AC","(A + B) + C = A + (B + C)","A(B + C) = AB + AC","A(BC) = (AB) + C"],
+    ans: 2,
+    why: "The distributive law states A(B+C) = AB + AC — AND distributes over OR. Option A is incorrect mixing. Option B is the associative law. Option D is neither distributive nor a valid Boolean identity."
+  },
+  {
+    q: "Which of the following expressions is in the product-of-sums form?",
+    opts: ["(AB)(CD)","AB(CD)","AB + CD","(A + B)(C + D)"],
+    ans: 3,
+    why: "Product-of-sums (POS) means a product (AND) of sum terms (OR expressions). (A+B)(C+D) is the product of two sum terms. AB+CD is sum-of-products (SOP). (AB)(CD) is a product of product terms, not sums."
+  },
+  {
+    q: "A Karnaugh map _______.",
+    opts: ["produces the simplest sum-of-products expression","provides a means of reducing complex Boolean expressions","allows any circuit to be implemented with just AND and OR gates","gives an overall picture of how signals flow through the logic circuit"],
+    ans: 1,
+    why: "A Karnaugh map is a tool for simplifying Boolean expressions by grouping adjacent 1s. It doesn't always guarantee the absolute simplest SOP — it provides a systematic method for reduction. Options C and D describe other concepts entirely."
+  },
+  {
+    q: "Which of the following combinations cannot be combined into Karnaugh-map groups?",
+    opts: ["Overlapping combinations","Diagonal corners","Corners in the same column","Corners in the same row"],
+    ans: 1,
+    why: "In a K-map, groups must be composed of cells that are adjacent horizontally, vertically, or wrap-around (corners in same row/column). Diagonal cells are NOT adjacent — they differ in two variables at once, so grouping them wouldn't simplify anything. Overlapping groups are allowed."
+  },
+  {
+    q: "A 4-variable Karnaugh map has _______.",
+    opts: ["eight cells","sixteen cells","three cells","four cells"],
+    ans: 1,
+    why: "A K-map has 2^n cells where n = number of variables. 4 variables → 2^4 = 16 cells. A 3-variable K-map has 8 cells."
+  },
+  {
+    q: "The NAND gate is referred to as a 'universal' gate, because it _______.",
+    opts: ["is used in all the countries of the world","can be found in almost all digital circuits","can be used to build all the other types of gates","was the first gate to be integrated"],
+    ans: 2,
+    why: "NAND (and NOR) are 'universal' because any Boolean function — and therefore any logic gate (NOT, AND, OR, XOR) — can be built using only NAND gates. This is a functional completeness property, not a geographical or historical one."
+  },
+  {
+    q: "What is the major difference between half-adders and full-adders?",
+    opts: ["Half-adders can only handle single digit numbers.","Full-adders have a carry input capability.","Full-adders can handle double digit numbers.","Nothing basically; full-adders are made up of two half-adders."],
+    ans: 1,
+    why: "A half-adder adds two bits (A, B) with no carry in. A full-adder adds three bits (A, B, and C_in), making it capable of being chained in multi-bit adders. While a full-adder can be built from two half-adders, the key functional difference is the carry input."
+  },
+  {
+    q: "A BCD-to-decimal decoder has _______ data input lines and _______ data output lines.",
+    opts: ["7, 9","4, 10","1, 10","10, 10"],
+    ans: 1,
+    why: "BCD (Binary Coded Decimal) uses 4 bits to represent digits 0–9. So a BCD-to-decimal decoder has 4 input lines (for the BCD code) and 10 output lines (one for each decimal digit 0–9)."
+  },
+  {
+    q: "Adders with greater bit capacities can be constructed by connecting 2-bit adders in parallel.",
+    opts: ["True","False"],
+    ans: 0,
+    why: "True. Ripple-carry adders are built by cascading (connecting in series/parallel) smaller adder units, with carry-out of each stage feeding the carry-in of the next. This allows arbitrary precision adders from smaller building blocks."
+  },
+  {
+    q: "The carry output of a half-adder circuit can be expressed as _______.",
+    opts: ["C_out = A ⊕ B","C_out = AB","C_out = A + B","None of these"],
+    ans: 1,
+    why: "In a half-adder: Sum = A ⊕ B (XOR) and C_out = AB (AND). A carry is only generated when both A and B are 1. C_out = A ⊕ B would be the sum output, not carry. C_out = A + B (OR) would incorrectly produce a carry when only one input is 1."
+  },
+  {
+    q: "For a half-adder, which set of outputs is very unlikely to ever occur?",
+    opts: ["Σ = 1, C_out = 1","Σ = 0, C_out = 0","Σ = 1, C_out = 0","Σ = 0, C_out = 1"],
+    ans: 0,
+    why: "Σ=1 AND C_out=1 would require a sum of 3 from two single-bit inputs — impossible. The only input combination producing C_out=1 is A=B=1, which gives Σ=0. So Σ=1, C_out=1 can never occur naturally. (Σ=0, C_out=1 is the correct output for A=B=1.)"
+  },
+  {
+    q: "The expression (A ⊕ B) ⊕ C_in represents _______.",
+    opts: ["The summing output of a full-adder","The carry output of a half-adder","The carry output of a full-adder","The summing output of a half-adder"],
+    ans: 0,
+    why: "A full-adder sum output is Σ = A ⊕ B ⊕ C_in — XOR of all three inputs. The carry output of a full-adder is AB + C_in(A⊕B), which is a more complex expression. A half-adder only has two inputs so C_in doesn't apply."
+  },
+  {
+    q: "Full-adder: what are the outputs when A = 1, B = 1, C_in = 1?",
+    opts: ["Σ = 0, C_out = 1","Σ = 1, C_out = 1","Σ = 0, C_out = 0","Σ = 1, C_out = 0"],
+    ans: 1,
+    why: "1 + 1 + 1 = 3 in decimal = 11 in binary. The LSB (1) is the Sum output, and the MSB (1) is the Carry output. So Σ=1, C_out=1."
+  },
+  {
+    q: "Flip-flops are normally used for all of the following applications EXCEPT _______.",
+    opts: ["frequency division","counting","data storage","logic gates"],
+    ans: 3,
+    why: "Flip-flops are sequential memory elements used for data storage (registers), counting (counters), and frequency division (toggle flip-flops halve the clock frequency). Logic gates are purely combinational — they have no memory and don't use flip-flops."
+  },
+  {
+    q: "All multivibrators are level triggered.",
+    opts: ["True","False"],
+    ans: 1,
+    why: "False. Multivibrators include both level-triggered (latches) and edge-triggered (flip-flops) devices. Edge-triggered flip-flops respond to clock transitions (rising or falling edge), not to sustained voltage levels. So the statement is incorrect."
+  },
+  {
+    q: "The waveforms for a J-K flip-flop indicate the circuit is operating properly when Q toggles on every active clock edge while J = K = 1.",
+    opts: ["True","False"],
+    ans: 0,
+    why: "True. When J=1 and K=1, a J-K flip-flop enters toggle mode — Q changes state on every active clock edge. This is the expected and correct behavior for a J-K FF in toggle mode."
+  },
+  {
+    q: "What is one disadvantage of an R-S flip-flop?",
+    opts: ["It has only a single output.","It has no CLOCK input.","It has an invalid state.","It has no Enable input."],
+    ans: 2,
+    why: "The primary disadvantage of an R-S (Set-Reset) flip-flop is the forbidden/invalid state: when both S and R are simultaneously HIGH (or both LOW for active-low variants), the output is unpredictable or undefined. This is resolved in J-K flip-flops, which handle that case as a toggle."
+  },
+  {
+    q: "Which symbol is used to identify edge-triggered flip-flops?",
+    opts: ["A triangle on the Clock input","The letter E on the Enable input","An inverted 'L' on the output","A bubble on the Clock input"],
+    ans: 0,
+    why: "Edge-triggered flip-flops are identified by a triangle (dynamic indicator) at the Clock input in logic symbols. A bubble (circle) on the clock indicates negative-edge triggering, but the triangle is the universal marker for edge-triggering itself. 'E' and inverted 'L' are not standard symbols."
+  },
+  {
+    q: "Asynchronous inputs are best described as _______.",
+    opts: ["being tied to the inputs, but independent of the clock","being tied to the clock, but not to the inputs","having little or no control over the FF, except during the active clock input","having full control over the FF, regardless of the input or clock states"],
+    ans: 3,
+    why: "Asynchronous inputs (Preset/Clear) override all other inputs and control the flip-flop directly, regardless of the clock or synchronous input states. They act immediately when activated, unlike synchronous inputs which only take effect on the active clock edge."
+  },
+  {
+    q: "Which of the following best describes the action of edge-triggered flip-flops?",
+    opts: ["The synchronous inputs must be pulsed.","The data is entered on the leading edge of the clock, and transferred out on the trailing edge of the clock.","The clock and R-S inputs must be pulse shaped.","A pulse on the clock transfers data from input to output."],
+    ans: 1,
+    why: "Master-slave edge-triggered flip-flops work in two phases: data is latched/entered on the leading (rising) clock edge, and then transferred to the output on the trailing (falling) edge. This two-phase process prevents race conditions. Option D describes a latch more than an edge-triggered device."
+  },
+  {
+    q: "An astable multivibrator is a circuit which _______.",
+    opts: ["has two unstable states","is free-running","produces a continuous output signal","Both B and C are correct"],
+    ans: 3,
+    why: "An astable (meaning 'no stable') multivibrator continuously oscillates between two states with no external trigger — it is free-running AND produces a continuous (square wave) output signal. Both B and C describe the same characteristic from different angles."
+  },
+  {
+    q: "A one-shot is a special type of multivibrator which must be triggered to produce each output pulse.",
+    opts: ["True","False"],
+    ans: 0,
+    why: "True. A one-shot (monostable multivibrator) has one stable state. It must receive an external trigger to switch to its unstable state, producing one output pulse, before automatically returning to its stable state. Unlike the astable, it does not oscillate on its own."
+  },
+  {
+    q: "For an R-S flip-flop, what happens when both R and S are simultaneously HIGH?",
+    opts: ["Q output goes HIGH","The outputs toggle on the leading edge","Outputs change on the trailing edge","The output is unpredictable — this is a known limitation of R-S flip-flops, not a fault"],
+    ans: 3,
+    why: "When both R and S are HIGH simultaneously in an R-S flip-flop, the output state is undefined/unpredictable (both Q and Q̄ may go HIGH, violating the complementary rule). This is a fundamental design limitation of R-S flip-flops — it's not a defect in a specific circuit, it's the nature of the topology."
+  },
+  {
+    q: "Once an up/down counter begins its count sequence, it cannot be reversed.",
+    opts: ["True","False"],
+    ans: 1,
+    why: "False. An up/down counter has a direction-control input (UP/DOWN pin) that can be changed at any time to reverse the counting direction. This is the defining feature of a bidirectional counter."
+  },
+  {
+    q: "Asynchronous counters are often called _______ counters.",
+    opts: ["binary","toggle","ripple","flip-flop"],
+    ans: 2,
+    why: "Asynchronous counters are called ripple counters because the clock signal isn't applied to all flip-flops simultaneously — it 'ripples' from the first FF to the next. Each stage is clocked by the output of the previous one, creating a propagation delay that ripples through."
+  },
+  {
+    q: "Modulus refers to _______.",
+    opts: ["the maximum number of states in a counter sequence","an input on a counter used to set the counter state, such as UP/DOWN","a method used to fabricate decade counter units","the modulus of elasticity"],
+    ans: 0,
+    why: "Modulus (or MOD) of a counter is the total number of unique states in its counting sequence before it recycles. A MOD-10 (decade) counter has 10 states (0–9). It is NOT the same as elasticity modulus in materials science."
+  },
+  {
+    q: "What does UART stand for, and what does it do?",
+    opts: [
+      "United Artists Radio and Television; standard data interfacing from the movie industry.",
+      "Universal ASCII Relay Transmission; data communications between parallel and serial devices.",
+      "Universal ASCII Receiver Transmitter; transmits and receives ASCII characters.",
+      "Universal Asynchronous Receiver Transmitter; interfaces the parallel data bus to serial data transmission lines."
+    ],
+    ans: 3,
+    why: "UART = Universal Asynchronous Receiver Transmitter. It converts parallel data (from a CPU bus) to serial format for transmission, and vice versa. 'Asynchronous' means no shared clock between sender and receiver — timing is managed with start/stop bits."
+  },
+  {
+    q: "One method of troubleshooting involves _______.",
+    opts: [
+      "testing the circuit with an oscilloscope and checking the output for proper bit patterns",
+      "exercising the circuit with a stimulus or test pattern and checking the output for the proper bit patterns",
+      "checking the circuit with a voltmeter or ohmmeter and then checking the output for proper bit patterns",
+      "performing all of the tests listed above"
+    ],
+    ans: 1,
+    why: "One method (not the only method) of troubleshooting is to apply a known stimulus/test pattern and verify the output matches expected bit patterns. While oscilloscopes and voltmeters are also used, the question asks for 'one method' — the fundamental approach of stimulus + expected-output verification."
+  },
+  {
+    q: "The simplest equation implementing the K-map with rows (Ā B̄: 0,0), (Ā B: 1,1), (A B: 1,1), (A B̄: 0,1) for columns C̄ and C is _______.",
+    opts: ["X = AB","X = AC + B","X = ABC + ABC + ABC","X = AB + AB̄"],
+    ans: 1,
+    why: "Reading the K-map: the column C has all 1s → B is always 1 when C=1 → gives term B. The rows Ā B and A B both have 1s in C̄ column → those share A variable eliminated → gives AC. Combined: X = AC + B."
+  },
+  {
+    q: "The term synchronous refers to events that do not occur at the same time.",
+    opts: ["True","False"],
+    ans: 1,
+    why: "False. Synchronous means events DO occur at the same time — they are synchronized to a common clock signal. Asynchronous events are the ones that do not share a common timing reference."
+  },
+  {
+    q: "The term synchronous as applied to counter operations means that the counter is clocked so that each flip-flop in the counter is triggered at the same time.",
+    opts: ["True","False"],
+    ans: 0,
+    why: "True. In a synchronous counter, all flip-flops share the same clock input and are triggered simultaneously. This is in contrast to asynchronous (ripple) counters where each flip-flop is clocked by the output of the previous stage."
+  },
+  {
+    q: "Another term used to describe up/down counters is bidirectional.",
+    opts: ["True","False"],
+    ans: 0,
+    why: "True. Up/down counters can count in either direction (up or down), so they are also called bidirectional counters. The counting direction is controlled by an UP/DOWN control input."
+  },
+  {
+    q: "Basic counters can be cascaded in parallel to increase the number of data bits that the counter can handle.",
+    opts: ["True","False"],
+    ans: 0,
+    why: "True. Multiple counter ICs can be cascaded (connected together) to increase the total bit width. For example, two 4-bit counters can be cascaded to form an 8-bit counter by connecting the carry output of the first to the clock or enable of the second."
+  },
+  {
+    q: "Counters are generally decoded in order to determine their count state.",
+    opts: ["True","False"],
+    ans: 0,
+    why: "True. Decoding a counter means using logic gates (or a decoder IC) to detect specific count states from the flip-flop outputs. This is essential for applications like displays, sequence control, and state detection."
+  },
+  {
+    q: "The registered output expression Q0 = D0; indicates that the output Q0 will assume the value of the D0 input on the clock pulse.",
+    opts: ["True","False"],
+    ans: 0,
+    why: "True. In a D flip-flop, the output Q takes on whatever value is present at the D input at the moment of the active clock edge. The expression Q0 = D0 describes exactly this registered (clocked) transfer."
+  },
+  {
+    q: "Which of the following statements is true?",
+    opts: ["Synchronous events do not need a clock to control them.","Asynchronous events are controlled by a clock.","Asynchronous events occur independently of the circuit clock.","Only asynchronous events need a control clock."],
+    ans: 2,
+    why: "Asynchronous events occur independently of the circuit clock — they are not synchronized to any clock signal. Synchronous events, by definition, ARE controlled by a clock. So the other three options have it backwards."
+  },
+  {
+    q: "How many flip-flops are required to construct a decade counter?",
+    opts: ["8","4","10","5"],
+    ans: 1,
+    why: "A decade counter counts from 0 to 9 (10 states). You need enough flip-flops to represent at least 10 states: 2^4 = 16 ≥ 10, so 4 flip-flops are required. Three flip-flops only give 8 states (not enough), and 5 or more would be wasteful."
+  },
+  {
+    q: "A decade counter will count through decimal _______.",
+    opts: ["9","15","0","10"],
+    ans: 0,
+    why: "A decade counter counts through 10 states: 0 through 9. The highest count value reached is 9, after which it recycles back to 0. It does not reach 10 or 15."
+  },
+  {
+    q: "Which of the following statements best describes the operation of an UP/DOWN SYNCHRONOUS COUNTER?",
+    opts: ["The counter can count in either direction, but must continue in that direction once started.","In general, the counter can be reversed at any point in its counting sequence.","The counter can be reversed, but must be RESET before counting in the other direction.","The count sequence cannot be reversed, once it has begun, without first resetting the counter to zero."],
+    ans: 1,
+    why: "An up/down synchronous counter can change its counting direction at any point by toggling the UP/DOWN control input. There is no requirement to reset or continue in the same direction — reversibility at any count state is a key feature."
+  },
+  {
+    q: "In order to check the CLR function of a counter, which action should be taken?",
+    opts: ["Ground the CLR input and check to be sure that all of the Q outputs are LOW.","Connect the CLR to its correct active level while clocking the counter; check to make sure that all of the Q outputs are toggling.","Connect the CLR input to Vcc and check to see if all of the Q outputs are HIGH.","Apply the active level to the CLR input and check all of the Q outputs to see if they are all in their reset state."],
+    ans: 3,
+    why: "To test CLR (Clear), you apply its active level (which could be HIGH or LOW depending on the IC) and verify that all Q outputs go to their reset state (typically all LOW). You don't assume grounding is correct — CLR may be active-HIGH or active-LOW depending on the device."
+  },
+  {
+    q: "Preset and Clear inputs are normally synchronous.",
+    opts: ["True","False"],
+    ans: 1,
+    why: "False. Preset (PRE) and Clear (CLR) inputs are asynchronous — they override the clock and synchronous inputs, taking effect immediately when activated regardless of the clock state."
+  },
+  {
+    q: "The asynchronous inputs on a J-K Flip Flop are normally labeled _______ and _______, and are normally active _______ inputs.",
+    opts: ["START, STOP, low","PRE, CLR, low","SET, RESET, high","ON, OFF, high"],
+    ans: 1,
+    why: "The asynchronous inputs on a J-K flip-flop are labeled PRE (Preset) and CLR (Clear), and they are normally active-LOW. A LOW on PRE forces Q=1; a LOW on CLR forces Q=0. These override all synchronous inputs."
+  },
+  {
+    q: "Pulse-triggered flip-flops are also called _______ flip-flops.",
+    opts: ["edge","master-slave","postponed","level"],
+    ans: 1,
+    why: "Pulse-triggered flip-flops are called master-slave flip-flops. They use two stages: the master captures data during one phase of the clock, and the slave transfers it to the output during the other phase. Edge-triggered FFs are a different category."
+  },
+  {
+    q: "When both inputs of a J-K pulse-triggered FF are high, and the clock cycles, the output will _______.",
+    opts: ["toggle","be invalid","remain unchanged","not change"],
+    ans: 0,
+    why: "When J=1 and K=1, the J-K flip-flop enters toggle mode — the output switches to the opposite state on each active clock edge. This is the key advantage of J-K over S-R: the J=K=1 condition produces a useful toggle instead of an invalid state."
+  },
+  {
+    q: "Which of the following is a primary characteristic of the data lock-out flip-flop?",
+    opts: ["Data cannot be entered into the FF unless the EN line is high.","Data can only be entered when the clock is high.","Data is only clocked into the FF on the clock transition.","The master section is a pulse triggered type FF."],
+    ans: 2,
+    why: "A data lock-out flip-flop only accepts data during the clock transition (edge), not while the clock is at a steady level. This prevents any input changes from affecting the output after the triggering edge, eliminating the ones-catching problem found in some master-slave designs."
+  },
+  {
+    q: "Which of the following is not generally associated with flip-flops?",
+    opts: ["Interval time","Propagation delay time","Hold time","Set-up time"],
+    ans: 0,
+    why: "Propagation delay, hold time, and set-up time are all standard timing parameters for flip-flops. 'Interval time' is not a standard flip-flop specification — it's not a recognized timing parameter in digital logic."
+  },
+  {
+    q: "Set-up time specifies _______.",
+    opts: ["how long it takes the output to change states after the clock has transitioned","the minimum time for the control levels to be maintained on the inputs prior to the triggering edge of the clock in order for data to be reliably clocked into the FF","the maximum time interval required for the control levels to remain on the inputs before the triggering edge of the clock in order for the data to be reliably clocked out of the FF","how long the operator has in order to get the flip-flop running before the maximum power level is exceeded"],
+    ans: 1,
+    why: "Set-up time (t_su) is the minimum time that the data inputs must be stable BEFORE the active clock edge arrives. If this requirement isn't met, the flip-flop may enter a metastable state. The first option describes propagation delay, not set-up time."
+  },
+  {
+    q: "A J-K flip-flop is being used as a divide-by-2 circuit when _______.",
+    opts: ["the J and K inputs are tied to Vcc","the reset is tied to the clock","the J and K inputs are tied to ground","all the inputs are connected to the preset"],
+    ans: 0,
+    why: "When J=K=1 (tied to Vcc), the flip-flop toggles on every clock edge, producing an output frequency that is exactly half the input clock frequency — hence 'divide-by-2'. Tying J=K to ground would keep the output unchanged (no toggling)."
+  },
+  {
+    q: "A push-button switch is used to input data to a register. The output of the register is erratic. What could be causing the problem?",
+    opts: ["The socket contacts on the register IC are corroded.","The power supply is probably noisy.","The register IC is intermittent and failure is imminent.","The switch contacts are bouncing."],
+    ans: 3,
+    why: "Mechanical switches produce contact bounce — rapid on/off transitions when pressed or released. A register clocked by a bouncing switch may capture multiple unintended transitions, causing erratic output. This is solved with debounce circuits (e.g., an S-R latch or a Schmitt trigger with an RC filter)."
+  },
+  {
+    q: "A D flip-flop is constructed by connecting an inverter between the Set and Clock terminals.",
+    opts: ["True","False"],
+    ans: 1,
+    why: "False. A D flip-flop is constructed by connecting an inverter between the J and K inputs (or the S and R inputs) of a flip-flop, so that K = J̄ (or R = S̄). The inverter goes between the data inputs, not between Set and Clock."
+  },
+  {
+    q: "An active-HIGH input S-R latch has a 1 on the S input and a 0 on the R input. What state is the latch in?",
+    opts: ["Q = 0, Q' = 1","Q = 0, Q' = 0","Q = 1, Q' = 0","Q = 1, Q' = 1"],
+    ans: 2,
+    why: "In an active-HIGH S-R latch: S=1 activates Set → Q goes HIGH (1). R=0 means Reset is inactive. So the latch is in the SET state: Q=1, Q'=0."
+  },
+  {
+    q: "What advantage does a J-K flip-flop have over an R-S flip-flop?",
+    opts: ["It does not require a clock input.","It has only one output.","It has no invalid states.","It has fewer gates."],
+    ans: 2,
+    why: "The J-K flip-flop eliminates the invalid/forbidden state that occurs in an R-S flip-flop when both inputs are HIGH. Instead, J=K=1 produces a useful toggle operation. Both J-K and R-S flip-flops use clocks and have Q and Q' outputs."
+  },
+  {
+    q: "How is the invalid state problem associated with the S-R flip-flop overcome?",
+    opts: ["The R terminal is eliminated.","The R input is fed through an inverter.","A single input terminal is used (D).","Both B and C are correct."],
+    ans: 3,
+    why: "Both methods work: feeding R through an inverter from S (so R always equals S̄) prevents both from being active simultaneously, and using a single D input achieves the same result. Both approaches create a D-type flip-flop that has no invalid state."
+  },
+  {
+    q: "Which of the following is correct for a gated D latch?",
+    opts: ["Q output follows the input D when the ENABLE is high.","Only one of the inputs can be high at a time.","The output toggles if one of the inputs is held high.","The output complement follows the input when enabled."],
+    ans: 0,
+    why: "In a gated D latch, when ENABLE is HIGH, the Q output is transparent — it follows whatever value is on the D input in real time. When ENABLE goes LOW, the last value of D is latched and held on Q."
+  },
+  {
+    q: "Edge-triggered flip-flops must have _______.",
+    opts: ["at least two inputs to handle rising and falling edges","a pulse transition detector","active-low inputs and complemented outputs","very fast response times"],
+    ans: 1,
+    why: "Edge-triggered flip-flops require a pulse transition detector (PTD) circuit that generates a brief internal pulse on the active clock edge. This is what makes them respond only to the edge (transition) rather than the level of the clock signal."
+  },
+  {
+    q: "Which of the following describes the operation of a positive edge-triggered D flip-flop?",
+    opts: ["The input is toggled into the flip-flop on the leading edge of the clock and is passed to the output on the trailing edge of the clock.","The output will follow the input on the leading edge of the clock.","If both inputs are high, the output will toggle.","When both inputs are low, an invalid state will exist."],
+    ans: 1,
+    why: "A positive edge-triggered D flip-flop captures the value on the D input at the rising (leading/positive) edge of the clock and transfers it to Q. The output reflects whatever D was at that instant. Options C and D describe J-K and S-R behaviors, not D flip-flop behavior."
+  },
+  {
+    q: "What is the major advantage of the J-K flip-flop over the S-R flip-flop?",
+    opts: ["The J-K flip-flop only needs one output.","The J-K flip-flop is much faster.","The J-K flip-flop does not have propagation delay problems.","The J-K flip-flop does not have an invalid state."],
+    ans: 3,
+    why: "The major advantage is that the J-K flip-flop has no invalid state. When J=K=1, it toggles instead of producing an undefined output. Both types have similar propagation delays and both have Q and Q' outputs."
+  },
+  {
+    q: "If both inputs of an S-R flip-flop are low, what will happen when the clock goes high?",
+    opts: ["The output will reset.","The output will toggle.","No change will occur in the output.","An invalid state will exist."],
+    ans: 2,
+    why: "When both S=0 and R=0 in an S-R flip-flop, neither Set nor Reset is active. The flip-flop simply holds its current state — no change occurs. S=R=1 (both HIGH) is what causes the invalid/forbidden state."
+  },
+  {
+    q: "The function of a decoder is to break a decimal or other character code down into a binary code.",
+    opts: ["True","False"],
+    ans: 1,
+    why: "False. A decoder converts FROM binary code TO a specific output (such as decimal or a display pattern). Converting decimal or characters INTO binary is the job of an encoder, not a decoder."
+  },
+  {
+    q: "A multiplexer has multiple inputs and a single output.",
+    opts: ["True","False"],
+    ans: 0,
+    why: "True. A multiplexer (MUX) selects one of many data inputs and routes it to a single output, based on the select/address lines. The reverse device (single input to multiple outputs) is a demultiplexer."
+  },
+  {
+    q: "The expression A ⊕ B represents _______.",
+    opts: ["The carry output of a half-adder","The carry output of a full-adder","The summing output of a full-adder","The summing output of a half-adder"],
+    ans: 3,
+    why: "A ⊕ B (XOR) is the sum output of a half-adder. The carry output of a half-adder is AB (AND). In a full-adder, the sum is A ⊕ B ⊕ C_in, which extends the XOR to three inputs."
+  },
+  {
+    q: "Which of the following is correct for full-adders?",
+    opts: ["Full-adders are used to make half-adders.","Full-adders have the capability of directly adding decimal numbers.","Full-adders are limited to two inputs, since there are only two binary digits.","In a parallel full-adder, the first stage may be a half-adder."],
+    ans: 3,
+    why: "In a parallel (ripple-carry) adder, the least significant bit position has no carry-in, so it can use a half-adder instead of a full-adder. All subsequent stages need full-adders to handle the carry from the previous stage. Half-adders are simpler building blocks — you don't build them from full-adders."
+  },
+  {
+    q: "The expression AB + (A ⊕ B)C_in represents _______.",
+    opts: ["The summing output of a full-adder","The carry output of a half-adder","The summing output of a half-adder","The carry output of a full-adder"],
+    ans: 3,
+    why: "The carry output of a full-adder is C_out = AB + (A ⊕ B)C_in. The first term (AB) generates a carry when both inputs are 1. The second term propagates a carry-in when exactly one input is 1. The sum output uses XOR: Σ = A ⊕ B ⊕ C_in."
+  },
+  {
+    q: "What is one disadvantage of the ripple-carry adder?",
+    opts: ["It is slow, due to propagation time.","More stages are required than a full-adder.","The interconnections are more complex.","All of the above are correct."],
+    ans: 0,
+    why: "The main disadvantage of a ripple-carry adder is speed — each stage must wait for the carry from the previous stage to propagate through, creating cumulative delay. This is why look-ahead-carry adders were developed as a faster alternative."
+  },
+  {
+    q: "What distinguishes the look-ahead-carry adder?",
+    opts: ["It requires advance knowledge of the final answer.","It is slower than the ripple-carry adder.","It is faster than a ripple-carry adder.","It is easier to implement logically than a full-adder."],
+    ans: 2,
+    why: "A look-ahead-carry (or carry-lookahead) adder computes all carry signals simultaneously using generate and propagate logic, rather than waiting for carries to ripple through each stage. This makes it significantly faster, at the cost of more complex logic."
+  },
+  {
+    q: "Which of the following is true for IC comparator circuits?",
+    opts: ["Comparators can compare only two values at a time.","None of these.","All comparators have outputs for indicating A<B, A>B, and A=B.","Comparators can compare only 2 bits at a time."],
+    ans: 2,
+    why: "Standard IC magnitude comparators (like the 7485) provide three outputs: A>B, A<B, and A=B. They compare multi-bit binary numbers (not just 2 bits), and while they compare two values at a time, having all three comparison outputs is a defining feature."
+  },
+  {
+    q: "Which statement below best describes the function of a decoder?",
+    opts: ["A decoder will convert a binary number into a specific output representing a particular character or digit.","Decoders are used to prevent improper operation of digital systems.","Decoders are special ICs that are used to make it possible for one brand of computer to talk to another.","A decoder will convert a decimal number into the proper binary equivalent."],
+    ans: 0,
+    why: "A decoder takes a binary input code and activates one specific output line corresponding to that code. For example, a BCD-to-decimal decoder converts a 4-bit binary input into one of 10 output lines. Converting decimal to binary is an encoder's job."
+  },
+  {
+    q: "The function A B' C' D can be decoded with _______.",
+    opts: ["Two 2-input OR gates and one inverter","One 4-input AND gate and two inverters","One 4-input AND gate and one inverter","Two 2-input OR gates and two inverters"],
+    ans: 1,
+    why: "A B' C' D requires ANDing four terms: A, B', C', and D. B' and C' each need an inverter (2 inverters total), and all four signals feed into a single 4-input AND gate. So: one 4-input AND gate and two inverters."
+  },
+  {
+    q: "A 1-of-16 decoder IC has _______ data input connection(s).",
+    opts: ["1","4","16","8"],
+    ans: 1,
+    why: "A 1-of-16 decoder selects one of 16 output lines. Since 2^4 = 16, it needs 4 binary input lines to address all 16 outputs. The inputs represent a 4-bit binary code."
+  },
+  {
+    q: "What is another name used for a multiplexer?",
+    opts: ["attenuator","multiplier","demultiplexer","data selector"],
+    ans: 3,
+    why: "A multiplexer is also called a data selector because it selects one data input from many and routes it to the output. A demultiplexer does the opposite (routes one input to one of many outputs). An attenuator reduces signal strength and a multiplier performs arithmetic — neither is related."
+  },
+  {
+    q: "A multiplexer with four select, or address, lines can select one of _______ inputs.",
+    opts: ["16","15","7","3"],
+    ans: 0,
+    why: "The number of selectable inputs = 2^(number of select lines). With 4 select lines: 2^4 = 16 inputs. Each unique combination of the 4 address bits selects a different input channel."
+  },
+  {
+    q: "An active-LOW input S-R latch has a 1 on the S input and a 0 on the R input. What state is the latch in?",
+    opts: ["Q = 1, Q' = 0","Q = 0, Q' = 1","Q = 1, Q' = 1","Q = 0, Q' = 0"],
+    ans: 1,
+    why: "In an active-LOW S-R latch, inputs are active when LOW (0). S=1 means Set is inactive; R=0 means Reset is active. With Reset active, the latch is in the RESET state: Q=0, Q'=1."
+  }
+];
+
+function shuffle(arr) {
+  let a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let questions = [], current = 0, answered = [], score = 0, wrongs = 0;
+const LETTERS = ['A','B','C','D','E'];
+
+function init() {
+  questions = shuffle(ALL_Q).map(q => {
+    const idxs = q.opts.map((_,i) => i);
+    const sh = shuffle(idxs);
+    return { ...q, shuffledOpts: sh.map(i => q.opts[i]), shuffledAns: sh.indexOf(q.ans) };
+  });
+  current = 0; answered = []; score = 0; wrongs = 0;
+  render();
+}
+
+function updateHeader() {
+  const done = answered.filter(a => a !== undefined).length;
+  const pct = Math.round(done / questions.length * 100);
+  document.getElementById('prog-text').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('chip-c').textContent = `✓ ${score} correct`;
+  document.getElementById('chip-w').textContent = `✗ ${wrongs} wrong`;
+  document.getElementById('chip-r').textContent = `${questions.length - done} remaining`;
+}
+
+function render() {
+  updateHeader();
+  const root = document.getElementById('root');
+  if (current >= questions.length) { showResults(); return; }
+  const q = questions[current];
+  const a = answered[current];
+  const done = a !== undefined;
+
+  const optsHtml = q.shuffledOpts.map((o, i) => {
+    let cls = '';
+    if (done) {
+      if (i === q.shuffledAns) cls = ' correct';
+      else if (i === a) cls = ' wrong';
+    }
+    return `<button class="opt-btn${cls}" onclick="pick(${i})" ${done ? 'disabled' : ''}>
+      <span class="opt-letter">${LETTERS[i]}</span>
+      <span>${o}</span>
+    </button>`;
+  }).join('');
+
+  let expHtml = '';
+  if (done) {
+    const correct = a === q.shuffledAns;
+    if (!correct) {
+      expHtml += `<div class="exp-wrong"><div class="exp-label">✗ Your answer</div><div class="exp-text">${q.shuffledOpts[a]}</div></div>`;
+      expHtml += `<div class="exp-correct"><div class="exp-label">✓ Correct answer</div><div class="exp-text">${q.shuffledOpts[q.shuffledAns]}</div></div>`;
+    } else {
+      expHtml += `<div class="exp-correct"><div class="exp-label">✓ Correct!</div><div class="exp-text">${q.shuffledOpts[q.shuffledAns]}</div></div>`;
+    }
+    if (q.why) {
+      expHtml += `<div class="exp-why" style="margin-top:8px"><div class="exp-label">↳ Why</div><div class="exp-text">${q.why}</div></div>`;
+    }
+  }
+
+  root.innerHTML = `
+    <div class="q-card">
+      <div class="q-num">Question ${current + 1} / ${questions.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${optsHtml}</div>
+      ${expHtml ? `<div class="explanation">${expHtml}</div>` : ''}
+    </div>
+    <div class="nav">
+      ${done ? `<button class="next-btn" onclick="next()">${current + 1 < questions.length ? 'Next question →' : 'See results →'}</button>` : ''}
+      <button class="skip-btn" onclick="skip()">Skip</button>
+    </div>
+  `;
+}
+
+function pick(i) {
+  if (answered[current] !== undefined) return;
+  answered[current] = i;
+  const q = questions[current];
+  if (i === q.shuffledAns) score++; else wrongs++;
+  render();
+}
+
+function skip() {
+  if (answered[current] !== undefined) { next(); return; }
+  answered[current] = -1;
+  next();
+}
+
+function next() { current++; render(); }
+
+function showResults() {
+  const pct = Math.round(score / questions.length * 100);
+  const title = pct >= 90 ? 'Excellent work!' : pct >= 75 ? 'Good job!' : pct >= 60 ? 'Keep reviewing!' : 'More practice needed';
+  const sub = pct >= 90 ? 'You know this material well.' : pct >= 75 ? 'A few more reviews and you\'ll nail it.' : pct >= 60 ? 'Focus on the missed questions below.' : 'Go back through your notes and try again.';
+
+  const missedItems = questions.map((q, i) => {
+    const a = answered[i];
+    if (a === q.shuffledAns) return '';
+    return `<div class="missed-item">
+      <div class="missed-q"><strong>Q${i+1}.</strong> ${q.q}</div>
+      ${a !== undefined && a >= 0 ? `<div class="missed-yours">✗ You answered: ${q.shuffledOpts[a]}</div>` : '<div class="missed-yours">✗ Skipped</div>'}
+      <div class="missed-correct">✓ Correct: ${q.shuffledOpts[q.shuffledAns]}</div>
+      ${q.why ? `<div class="missed-why">↳ ${q.why}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const circum = 2 * Math.PI * 54;
+  const offset = circum - (pct / 100) * circum;
+  const ringColor = pct >= 75 ? '#3ecf8e' : pct >= 50 ? '#f5a623' : '#ff6b6b';
+
+  document.getElementById('root').innerHTML = `
+    <div class="results">
+      <div class="result-ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="54"/>
+          <circle class="ring-fill" cx="60" cy="60" r="54"
+            stroke="${ringColor}"
+            stroke-dasharray="${circum}"
+            stroke-dashoffset="${offset}"
+          />
+        </svg>
+        <div class="result-center">
+          <div class="result-pct" style="color:${ringColor}">${pct}%</div>
+          <div class="result-label">score</div>
+        </div>
+      </div>
+      <div class="result-title">${title}</div>
+      <div class="result-sub">${sub}</div>
+      <div class="result-stats">
+        <div class="stat-box stat-correct"><div class="stat-val">${score}</div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-box stat-wrong"><div class="stat-val">${wrongs}</div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-box"><div class="stat-val">${questions.length - score - wrongs}</div><div class="stat-lbl">Skipped</div></div>
+      </div>
+      <button class="retry-btn" onclick="init()">↺ Retake test</button>
+      ${missedItems ? `<div class="review-section"><div class="review-title">Missed questions — review these</div>${missedItems}</div>` : '<div class="review-section" style="text-align:center;margin-top:1.5rem;color:var(--muted);font-size:14px">Perfect score — nothing to review!</div>'}
+    </div>
+  `;
+  updateHeader();
+}
+
+init();
+</script>
+</body>
+</html>
